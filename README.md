@@ -1,6 +1,6 @@
 # OpenPurchaseKit
 
-**Version:** 0.1.0 (development)
+**Version:** 0.1.1 (development)
 
 Open-source, local-first tools for procurement professionals. Analyze and check
 procurement exports without transferring business data to an online service or
@@ -21,6 +21,12 @@ professionals are welcome.
   service is required to run the tool after installation.
 
 ## Latest Updates
+
+### Packaging and CI maintenance (v0.1.1, development)
+
+- Installation and CI configuration only; the tool's behavior is unchanged.
+- License metadata uses the current SPDX format, which requires setuptools 77 or
+  newer at build time. GitHub Actions were updated to their current major versions.
 
 ### First tool (v0.1.0, development)
 
@@ -156,6 +162,8 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md). For future tools, see the
 
 ## Version History
 
+- v0.1.1 (development) — installation and CI configuration only; no change in tool
+  behavior.
 - v0.1.0 (development) — initial Invoice Checker, CLI, Python API and report export.
 
 ## License

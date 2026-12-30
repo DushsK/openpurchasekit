@@ -1,6 +1,6 @@
 # Security policy
 
-OpenPurchaseKit v0.1.0 is a development release. It is intended for local review
+OpenPurchaseKit is an early development release. It is intended for local review
 of procurement data, not for authorizing payments or making automated audit
 decisions. Review findings manually and keep source files and reports protected.
 
