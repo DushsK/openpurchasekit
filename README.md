@@ -1,6 +1,6 @@
 # OpenPurchaseKit
 
-**Version:** 0.1.1 (development)
+**Version:** 0.2.0 (development)
 
 Open-source, local-first tools for procurement professionals. Analyze and check
 procurement exports without transferring business data to an online service or
@@ -11,16 +11,30 @@ professionals are welcome.
 
 - Invoice Checker: identify possible duplicate invoice references and conflicting
   amounts or currencies, with a reason and the original row number.
-- Flag similar invoice references that differ only in letter case, spaces, dashes, slashes or dots.
+- Flag similar invoice references that differ only in letter case, spaces, dashes,
+  slashes or dots.
 - Import UTF-8 CSV and XLSX. Map the four required fields to existing headers.
 - Export new CSV or XLSX review reports without overwriting the source or an
   existing report.
 - Use exact decimal amounts, with explicit currency precision. No automatic
   payment, deletion or round-off.
+- Accept comma-grouped amounts such as `1,250.000` with the optional
+  `--thousands-separator ","` setting.
 - Command-line interface and reusable Python API. No account, database or network
   service is required to run the tool after installation.
 
 ## Latest Updates
+
+### Reference matching and grouped amounts (v0.2.0, development)
+
+- `similar_reference` now also ignores slashes and dots, so `INV/001` and `INV.001`
+  are flagged as similar to `INV-001` (#6).
+- New `--thousands-separator ","` option accepts comma-grouped amounts. It is off by
+  default (#7).
+- When the option is off, the reason for a correctly grouped amount now suggests it.
+  The row stays invalid.
+
+Thanks to [@yashdagar56](https://github.com/yashdagar56) for contributing #6 and #7.
 
 ### Packaging and CI maintenance (v0.1.1, development)
 
@@ -123,12 +137,13 @@ apostrophe for spreadsheet safety.
 
 **Similar references:** After exact matching, a remaining row is labelled
 `similar_reference` when the same supplier has another invoice reference that
-differs only in letter case, spaces, dashes, slashes or dots, such as `INV-001` and `inv 001`.
-The reason names a similar row and states whether amount and currency match.
-Similar rows use separate `S0001` groups; exact matches keep their own status and
-`G0001` group. Supplier IDs must still match exactly. This is a prompt for review,
-not a duplicate finding: different references such as `1-11` and `11-1` can be
-flagged. Other differences, such as `INV-002` or `INV-1`, are not detected.
+differs only in letter case, spaces, dashes, slashes or dots, such as `INV-001`
+and `inv 001`. The reason names a similar row and states whether amount and
+currency match. Similar rows use separate `S0001` groups; exact matches keep their
+own status and `G0001` group. Supplier IDs must still match exactly. This is a
+prompt for review, not a duplicate finding: different references such as `1-11`
+and `11-1` can be flagged. Differences in zeroes, such as `INV-1` and `INV-001`,
+are not detected.
 
 ## Project Structure
 
@@ -167,6 +182,8 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md). For future tools, see the
 
 ## Version History
 
+- v0.2.0 (development) — slashes and dots in similar references, optional comma
+  grouping for amounts, and a clearer reason for grouped amounts.
 - v0.1.1 (development) — installation and CI configuration only; no change in tool
   behavior.
 - v0.1.0 (development) — initial Invoice Checker, CLI, Python API and report export.

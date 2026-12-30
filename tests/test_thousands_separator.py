@@ -60,6 +60,32 @@ def test_invalid_amount_keeps_original(tmp_path, amount):
     assert finding.amount is None
 
 
+@pytest.mark.parametrize("amount", ["1,250.000", "1,250", "1,234,567.500"])
+def test_grouped_amount_without_option_suggests_it(tmp_path, amount):
+    path = csv_file(tmp_path, [["A", "1", amount, "KWD"]])
+    finding = check_invoices(path).findings[0]
+    assert finding.status == "invalid"
+    assert finding.amount is None
+    assert finding.source_amount == amount
+    assert finding.reason == (
+        "Amount contains commas. If they separate thousands, use "
+        '--thousands-separator ",".'
+    )
+
+
+@pytest.mark.parametrize(
+    "amount",
+    ["12,50.000", "1,25", ",250", "0,123", "1.250,000", "-1,250", "1,250.", "-5", ""],
+)
+def test_other_invalid_amounts_keep_their_reason(tmp_path, amount):
+    path = csv_file(tmp_path, [["A", "1", amount, "KWD"]])
+    finding = check_invoices(path).findings[0]
+    assert finding.status == "invalid"
+    assert finding.reason == (
+        "Amount must be a nonnegative plain decimal (max 12 integer digits)."
+    )
+
+
 def test_xlsx_numeric_cells_unchanged_and_text_opt_in(tmp_path):
     path = tmp_path / "invoices.xlsx"
     book = Workbook()

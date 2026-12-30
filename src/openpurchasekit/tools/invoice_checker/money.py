@@ -30,6 +30,7 @@ DEFAULT_PRECISION = {
 }
 _CODE = re.compile(r"[A-Z]{3}\Z", re.ASCII)
 _AMOUNT = re.compile(r"[0-9]{1,12}(?:\.[0-9]+)?\Z", re.ASCII)
+_GROUPED_AMOUNT = re.compile(r"[1-9][0-9]{0,2}(?:,[0-9]{3})+(?:[.][0-9]+)?", re.ASCII)
 
 
 def precision_table(overrides: Mapping[str, int] | None) -> dict[str, int]:
@@ -58,14 +59,18 @@ def parse_amount(
     if not _CODE.fullmatch(currency) or currency not in precision:
         raise ValueError("Missing or unsupported currency; configure its precision.")
     token = (value or "").strip()
+    grouped = _GROUPED_AMOUNT.fullmatch(token)
     if thousands_separator == "," and "," in token:
-        if not re.fullmatch(
-            r"[1-9][0-9]{0,2}(?:,[0-9]{3})+(?:[.][0-9]+)?", token, re.ASCII
-        ):
+        if not grouped:
             raise ValueError(
                 "Amount has invalid comma grouping; use groups of three digits."
             )
         token = token.replace(",", "")
+    elif grouped:
+        raise ValueError(
+            "Amount contains commas. If they separate thousands, use "
+            '--thousands-separator ",".'
+        )
     if not _AMOUNT.fullmatch(token):
         raise ValueError(
             "Amount must be a nonnegative plain decimal (max 12 integer digits)."

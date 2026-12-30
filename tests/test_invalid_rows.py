@@ -31,7 +31,7 @@ def test_invalid_row_shows_source_values(tmp_path):
     rows = csv_rows(report, tmp_path / "review.csv")
     assert rows[0]["amount"] == "1,250.500"
     assert rows[0]["status"] == "invalid"
-    assert rows[0]["reason"].startswith("Amount must be")
+    assert rows[0]["reason"].startswith("Amount contains commas")
 
 
 def test_invalid_rows_are_not_grouped(tmp_path):
