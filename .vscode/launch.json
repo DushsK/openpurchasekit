@@ -1,0 +1,10 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {"name": "Python: Application", "type": "debugpy", "request": "launch", "module": "openpurchasekit", "args": ["check-invoices", "examples/invoices.csv", "--output", "${input:reportFile}"], "cwd": "${workspaceFolder}", "console": "integratedTerminal"},
+    {"name": "Python: Tests", "type": "debugpy", "request": "launch", "module": "pytest", "args": ["tests"], "console": "integratedTerminal"}
+  ],
+  "inputs": [
+    {"id": "reportFile", "type": "promptString", "description": "New report file (CSV or XLSX); existing files are never overwritten", "default": "review.xlsx"}
+  ]
+}

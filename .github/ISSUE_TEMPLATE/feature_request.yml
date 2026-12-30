@@ -1,0 +1,18 @@
+name: Feature or tool proposal
+description: Propose a procurement workflow, new rule or integration.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Business problem
+      description: What workflow would benefit? Explain the user and expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Fictional examples and limitations
+      description: Describe inputs, expected outputs, validation and edge cases without real company data.
+    validations:
+      required: true

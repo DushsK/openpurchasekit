@@ -1,0 +1,169 @@
+# OpenPurchaseKit
+
+**Version:** 0.1.0 (development)
+
+Open-source, local-first tools for procurement professionals. Analyze and check
+procurement exports without transferring business data to an online service or
+replacing the existing ERP. Contributions from developers and procurement
+professionals are welcome.
+
+## Features
+
+- Invoice Checker: identify possible duplicate invoice references and conflicting
+  amounts or currencies, with a reason and the original row number.
+- Flag similar invoice references that differ only in letter case, spaces or dashes.
+- Import UTF-8 CSV and XLSX. Map the four required fields to existing headers.
+- Export new CSV or XLSX review reports without overwriting the source or an
+  existing report.
+- Use exact decimal amounts, with explicit currency precision. No automatic
+  payment, deletion or round-off.
+- Command-line interface and reusable Python API. No account, database or network
+  service is required to run the tool after installation.
+
+## Latest Updates
+
+### First tool (v0.1.0, development)
+
+- Invoice reference grouping, validation, exact decimal handling, column mapping
+  and report export.
+- Amounts and whole-number references saved as numbers by Excel are read exactly.
+- Invalid rows keep their source values in the report, next to the reason.
+- New `similar_reference` status for differently formatted invoice references.
+
+## Installation / Getting Started
+
+Requires Python 3.12 or newer and an environment where dependencies can be
+installed. From the repository root, on PowerShell 7:
+
+```powershell
+.\setup_env.ps1
+.\.venv\Scripts\python.exe -m openpurchasekit --help
+New-Item -ItemType Directory -Path exports -Force
+.\.venv\Scripts\python.exe -m openpurchasekit check-invoices examples\invoices.csv --output exports\review.xlsx
+```
+
+If the `py` launcher cannot find Python, pass the installed interpreter using
+`-PythonExe` when running `setup_env.ps1`. On other platforms, create a venv,
+activate it, then run `python -m pip install -r requirements-dev.txt` followed
+by `python -m pip install -e .`.
+
+### Expected input
+
+```csv
+supplier_id,invoice_number,amount,currency
+SUP-A,INV-001,150.123,KWD
+SUP-A,INV-001,150.123,KWD
+SUP-B,INV-001,75.50,USD
+```
+
+For different headers, repeat `--column FIELD=HEADER`, for example
+`--column "supplier_id=Vendor ID"`. For XLSX, select a sheet with `--sheet`;
+otherwise the first sheet is read. Formula cells, missing required values and
+unsupported amounts are flagged as invalid instead of interpreted.
+
+In XLSX, supplier IDs and invoice numbers can be text or whole numbers of up to
+15 digits; the number `1001` matches the text `1001`. Fractions, dates and longer
+numbers are invalid. Store references as text to preserve leading zeroes: a
+numeric cell that only displays `00123` through its number format is read as
+`123`. Numeric amounts are read as the shortest decimal for the stored value, so
+150.123 is accepted although Excel saves it as `150.12299999999999`. Calculation
+residue such as `0.30000000000000004` is not rounded and stays invalid.
+
+Built-in precision covers AED, AUD, BHD, CAD, CHF, CNY, EGP, EUR, GBP, INR,
+IQD, JOD, JPY, KRW, KWD, LYD, OMR, QAR, SAR, SGD, TND and USD. Additional
+currencies require an explicit setting such as `--currency-precision XTS=4`
+(illustrative only). A built-in currency's precision cannot be changed.
+The checker accepts nonnegative plain decimal amounts of up to 12 integer
+digits; scientific notation, grouping separators, negative credit notes and
+excess precision are not supported. The maximum input size is 30 MiB, with
+100,000 data rows, 100 columns and additional XLSX archive limits.
+
+### Python API
+
+```python
+from pathlib import Path
+
+from openpurchasekit import check_invoices, write_report
+
+report = check_invoices("examples/invoices.csv")
+print(report.counts)
+Path("exports").mkdir(exist_ok=True)
+write_report(report, "exports/review.csv")
+```
+
+For real business records, use a separate local data location outside the
+repository and keep resulting reports there. The ignored `data/`, `inputs/`,
+`output/` and `exports/` folders can be used for local work, but are not a
+security boundary. Review changes before committing; only synthetic fixtures
+belong in a public repository.
+
+**Interpretation:** Exact matching is case-sensitive after trimming outside
+whitespace. For rows with the same supplier and invoice reference, matching
+amount and currency are labelled `possible_duplicate`; differing values produce
+`identity_conflict`. Neither is proof of duplicate payment or fraud. Invalid
+rows are excluded from grouping and show their source values for review, without
+nonprintable characters and limited to 200 characters per value. Rows with an
+incorrect number of cells show only the row number and reason. `clear` only
+means no matching or similar reference among valid rows in the supplied file. It
+does not establish that an invoice is valid or approved. Review results
+manually. Excel output stores values as text for exactness and to prevent
+formula execution; potentially formula-like CSV values are prefixed with an
+apostrophe for spreadsheet safety.
+
+**Similar references:** After exact matching, a remaining row is labelled
+`similar_reference` when the same supplier has another invoice reference that
+differs only in letter case, spaces or dashes, such as `INV-001` and `inv 001`.
+The reason names a similar row and states whether amount and currency match.
+Similar rows use separate `S0001` groups; exact matches keep their own status and
+`G0001` group. Supplier IDs must still match exactly. This is a prompt for review,
+not a duplicate finding: different references such as `1-11` and `11-1` can be
+flagged. Other differences, such as `INV/001` or `INV-1`, are not detected.
+
+## Project Structure
+
+```text
+src/openpurchasekit/
+  core/               Input readers
+  tools/              Procurement check implementations
+  reports/            Report writers
+tests/                Automated tests
+examples/             Synthetic example inputs
+docs/                 Design and contribution guidance
+.github/              CI and contribution templates
+```
+
+## Tech Stack
+
+- Python 3.12+, pip, setuptools
+- openpyxl for Excel, defusedxml for safe XML parsing
+- Ruff and pytest
+
+## Testing
+
+```powershell
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m ruff format --check .
+.\.venv\Scripts\python.exe -m pytest
+```
+
+A GitHub Actions workflow is configured to run these checks on every pull request
+and every push to `main`.
+
+## Contributing
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). For future tools, see the
+[roadmap](docs/roadmap.md). Never submit real procurement records or credentials.
+
+## Version History
+
+- v0.1.0 (development) — initial Invoice Checker, CLI, Python API and report export.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+## Author
+
+**Mohamed Nabel** — Procurement & Operations Professional | Python Automation
+
+[GitHub](https://github.com/mohamednabel91) | [LinkedIn](https://www.linkedin.com/in/mohamed-nabel-abdeldayem-b80174a5) | [Website](https://mohamed-nabel.pages.dev/)

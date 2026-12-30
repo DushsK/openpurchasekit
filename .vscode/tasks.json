@@ -1,0 +1,9 @@
+{
+  "version":"2.0.0",
+  "tasks":[
+    {"label":"Ruff: lint","type":"process","command":"${workspaceFolder}/.venv/Scripts/python.exe","args":["-m","ruff","check","."]},
+    {"label":"Ruff: format check","type":"process","command":"${workspaceFolder}/.venv/Scripts/python.exe","args":["-m","ruff","format","--check","."]},
+    {"label":"Pytest","type":"process","command":"${workspaceFolder}/.venv/Scripts/python.exe","args":["-m","pytest","--cov=openpurchasekit","--cov-report=term-missing"],"group":{"kind":"test","isDefault":true}},
+    {"label":"Full Check","dependsOrder":"sequence","dependsOn":["Ruff: lint","Ruff: format check","Pytest"],"group":{"kind":"build","isDefault":true}}
+  ]
+}
